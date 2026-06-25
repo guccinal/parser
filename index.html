@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TG Username Checker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: 'Manrope', sans-serif; }
+        body {
+            background: linear-gradient(135deg, #0a0e1a 0%, #1a1f2e 50%, #0f1419 100%);
+            color: #ffffff; min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; padding: 30px 16px; position: relative;
+        }
+        body::before {
+            content: ''; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(circle at 20% 50%, rgba(0, 152, 234, 0.15) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(0, 212, 255, 0.1) 0%, transparent 50%);
+            pointer-events: none; z-index: 0;
+        }
+        .app-container { width: 100%; max-width: 600px; position: relative; z-index: 1; animation: slideUp 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .header { text-align: center; padding: 15px 0 25px; }
+        .header-logo { width: 60px; height: 60px; margin: 0 auto 15px; filter: drop-shadow(0 10px 40px rgba(0, 152, 234, 0.4)); }
+        .header-logo svg { width: 100%; height: 100%; }
+        .header h1 { font-size: 26px; font-weight: 800; background: linear-gradient(135deg, #ffffff 0%, #a5b4fc 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 5px; }
+        .header p { color: #6b7280; font-size: 13px; }
+
+        .card {
+            background: rgba(31, 41, 55, 0.5); backdrop-filter: blur(24px); border-radius: 20px; padding: 20px; margin-bottom: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+        .card-title { font-size: 12px; color: #8b95a5; margin-bottom: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; }
+
+        .btn {
+            width: 100%; padding: 16px 20px; border: none; border-radius: 14px; font-size: 15px; font-weight: 700; cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); margin-bottom: 10px; display: flex; align-items: center; justify-content: center; gap: 10px;
+        }
+        .btn:active { transform: scale(0.98); }
+        .btn-primary { background: linear-gradient(135deg, #00d4ff 0%, #0098ea 100%); color: white; box-shadow: 0 4px 20px rgba(0, 152, 234, 0.4); }
+        .btn-secondary { background: rgba(55, 65, 81, 0.6); color: white; border: 1px solid rgba(255, 255, 255, 0.1); }
+        .btn-small { padding: 10px 16px; font-size: 13px; }
+
+        .file-upload {
+            border: 2px dashed rgba(0, 152, 234, 0.3); border-radius: 14px; padding: 25px 16px; text-align: center;
+            background: rgba(0, 152, 234, 0.05); cursor: pointer; transition: all 0.3s; margin-bottom: 12px; position: relative;
+        }
+        .file-upload:hover { border-color: #00d4ff; background: rgba(0, 152, 234, 0.08); }
+        .file-upload.active { border-color: #10b981; background: rgba(16, 185, 129, 0.1); }
+        .file-upload-icon { width: 80px; height: 80px; margin: 0 auto 10px; }
+        .file-upload-icon img { max-width: 100%; max-height: 100%; object-fit: contain; }
+        .file-upload-text { font-size: 14px; color: #e5e7eb; font-weight: 600; margin-bottom: 4px; }
+        .file-upload-hint { font-size: 12px; color: #6b7280; }
+
+        .auth-dropdown {
+            background: rgba(17, 24, 39, 0.85); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px;
+            padding: 6px; margin-top: -8px; margin-bottom: 12px; animation: fadeIn 0.25s ease; overflow: hidden;
+        }
+        .auth-option {
+            display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 8px; cursor: pointer;
+            font-size: 14px; font-weight: 600; color: #e5e7eb; transition: background 0.2s;
+        }
+        .auth-option:hover { background: rgba(0, 152, 234, 0.15); }
+        .auth-option span { font-size: 20px; width: 28px; text-align: center; }
+
+        .input-row { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; }
+        .input-field {
+            flex: 1; padding: 14px 16px; background: rgba(17, 24, 39, 0.6); border: 2px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px; color: white; font-size: 15px; font-weight: 500; outline: none; transition: all 0.3s;
+        }
+        .input-field:focus { border-color: #00d4ff; }
+        .input-field::placeholder { color: #6b7280; }
+
+        .results-container { margin-top: 16px; }
+        .results-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding: 0 4px; flex-wrap: wrap; gap: 8px; }
+        .results-title { font-size: 14px; font-weight: 700; color: #e5e7eb; }
+        .results-table { background: rgba(17, 24, 39, 0.4); border-radius: 14px; overflow: hidden; max-height: 400px; overflow-y: auto; }
+        .result-row {
+            display: grid; grid-template-columns: 1fr 60px 100px 80px; gap: 12px; padding: 12px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05); cursor: pointer; transition: background 0.2s; align-items: center;
+        }
+        .result-row:hover { background: rgba(0, 152, 234, 0.1); }
+        .result-row:last-child { border-bottom: none; }
+        .result-username { font-size: 14px; font-weight: 600; color: #e5e7eb; }
+        .result-type { font-size: 18px; text-align: center; }
+        .result-lastseen { font-size: 12px; color: #8b95a5; display: flex; align-items: center; gap: 6px; }
+        .status-indicator { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+        .status-green { background: #10b981; box-shadow: 0 0 8px #10b981; }
+        .status-yellow { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
+        .result-id { font-size: 11px; color: #4b5563; font-family: 'Consolas', monospace; text-align: right; }
+
+        .console {
+            background: #0d1117; border-radius: 12px; padding: 12px; font-family: 'Consolas', monospace;
+            font-size: 11px; max-height: 150px; overflow-y: auto; margin-top: 12px;
+        }
+        .console-line { padding: 3px 0; color: #6b7280; }
+        .console-success { color: #10b981; } .console-error { color: #ef4444; }
+        .console-warning { color: #f59e0b; } .console-info { color: #3b82f6; }
+
+        .stats-row { display: flex; gap: 8px; margin-bottom: 12px; }
+        .stat-box { flex: 1; background: rgba(17, 24, 39, 0.6); border-radius: 10px; padding: 10px; text-align: center; }
+        .stat-value { font-size: 20px; font-weight: 800; margin-bottom: 2px; }
+        .stat-label { font-size: 10px; color: #8b95a5; text-transform: uppercase; }
+        .stat-total { color: #00d4ff; } .stat-valid { color: #10b981; } .stat-blacklist { color: #f59e0b; }
+        .progress-bar { height: 6px; background: rgba(17, 24, 39, 0.6); border-radius: 3px; margin-bottom: 12px; overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #00d4ff 0%, #0098ea 100%); border-radius: 3px; transition: width 0.5s; }
+
+        .nav-bar { display: flex; gap: 8px; margin-bottom: 16px; }
+        .nav-btn {
+            flex: 1; padding: 10px; background: rgba(55, 65, 81, 0.4); border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 10px; color: #8b95a5; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+        }
+        .nav-btn.active { background: rgba(0, 152, 234, 0.2); color: #00d4ff; border-color: rgba(0, 152, 234, 0.3); }
+        .screen { display: none; animation: fadeIn 0.4s; } .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .blacklist-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 10px 14px; background: rgba(17, 24, 39, 0.4); border-radius: 10px; margin-bottom: 8px;
+        }
+        .blacklist-username { font-size: 14px; font-weight: 600; color: #e5e7eb; }
+        .btn-delete { padding: 6px 12px; background: rgba(239, 68, 68, 0.2); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 6px; font-size: 12px; cursor: pointer; }
+        .empty-state { text-align: center; padding: 40px 20px; color: #6b7280; }
+
+        /* TON Parser Styles */
+        .ton-parser-section {
+            background: rgba(0, 152, 234, 0.08);
+            border: 1px solid rgba(0, 152, 234, 0.3);
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+        .ton-parser-title {
+            font-size: 13px;
+            color: #00d4ff;
+            font-weight: 700;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .ton-input-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .ton-input-row .input-field {
+            flex: 2;
+            font-size: 13px;
+            padding: 10px 12px;
+        }
+        .ton-input-row .input-field.small {
+            flex: 1;
+            font-size: 13px;
+            padding: 10px 12px;
+        }
+        .ton-results {
+            background: rgba(17, 24, 39, 0.6);
+            border-radius: 10px;
+            padding: 12px;
+            margin-top: 12px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+        .ton-username-tag {
+            display: inline-block;
+            background: rgba(0, 152, 234, 0.2);
+            color: #00d4ff;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            margin: 2px;
+            cursor: pointer;
+        }
+        .ton-username-tag:hover {
+            background: rgba(0, 152, 234, 0.4);
+        }
+
+        .username-list-area {
+            width: 100%;
+            min-height: 120px;
+            padding: 14px 16px;
+            background: rgba(17, 24, 39, 0.6);
+            border: 2px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            color: white;
+            font-size: 14px;
+            font-family: 'Manrope', sans-serif;
+            resize: vertical;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        .username-list-area:focus {
+            border-color: #00d4ff;
+        }
+
+        @media (max-width: 640px) {
+            .result-row { grid-template-columns: 1fr 50px 80px 60px; gap: 8px; padding: 10px 12px; }
+            .result-username { font-size: 13px; } .result-lastseen { font-size: 11px; } .result-id { font-size: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <div class="nav-bar">
+            <button class="nav-btn active" onclick="showScreen('main')">📊 Результаты</button>
+            <button class="nav-btn" onclick="showScreen('list')">📋 Список</button>
+            <button class="nav-btn" onclick="showScreen('blacklist')">🚫 Blacklist</button>
+            <button class="nav-btn" onclick="showScreen('setup')">⚙️ Настройки</button>
+        </div>
+
+        <!-- Main Screen -->
+        <div id="screen-main" class="screen active">
+            <div class="header">
+                <div class="header-logo">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+                        <defs><linearGradient id="lg" x1="120" y1="240" x2="120" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#1d93d2"/><stop offset="1" stop-color="#38b0e3"/></linearGradient></defs>
+                        <circle cx="120" cy="120" r="120" fill="url(#lg)"/>
+                        <path d="M81.229,128.772l14.237,39.406s1.78,3.687,3.686,3.687,30.255-29.492,30.255-29.492l31.525-60.89L81.737,118.6Z" fill="#c8daea"/>
+                        <path d="M100.106,138.878l-2.733,29.046s-1.144,8.9,7.754,0,17.415-15.763,17.415-15.763" fill="#a9c6d8"/>
+                        <path d="M81.486,130.178,52.2,120.636s-3.5-1.42-2.373-4.64c.232-.664.7-1.229,2.1-2.2,6.489-4.523,120.106-45.36,120.106-45.36s3.208-1.081,5.1-.362a2.766,2.766,0,0,1,1.885,2.055,9.357,9.357,0,0,1,.254,2.585c-.009.752-.1,1.449-.169,2.542-.692,11.165-21.4,94.493-21.4,94.493s-1.239,4.876-5.678,5.043A8.13,8.13,0,0,1,146.1,172.5c-8.711-7.493-38.819-27.727-45.472-32.177a1.27,1.27,0,0,1-.546-.9c-.093-.469.417-1.05.417-1.05s52.426-46.6,53.821-51.492c.108-.379-.3-.566-.848-.4-3.482,1.281-63.844,39.4-70.506,43.607A3.21,3.21,0,0,1,81.486,130.178Z" fill="#fff"/>
+                    </svg>
+                </div>
+                <h1>Username Checker</h1>
+                <p id="status-text">Готов к работе</p>
+            </div>
+
+            <div class="stats-row">
+                <div class="stat-box"><div class="stat-value stat-total" id="stat-total">0</div><div class="stat-label">Всего</div></div>
+                <div class="stat-box"><div class="stat-value stat-valid" id="stat-valid">0</div><div class="stat-label">Валид</div></div>
+                <div class="stat-box"><div class="stat-value stat-blacklist" id="stat-blacklist">0</div><div class="stat-label">Blacklist</div></div>
+            </div>
+
+            <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width: 0%"></div></div>
+            <button class="btn btn-primary" id="btn-start" onclick="startCheck()">▶ Запустить проверку</button>
+            <button class="btn btn-secondary" id="btn-stop" onclick="stopCheck()" style="display:none">⏹ Остановить</button>
+
+            <div class="results-container" id="results-container" style="display:none">
+                <div class="results-header">
+                    <span class="results-title">Результаты</span>
+                    <button class="btn btn-secondary btn-small" onclick="copyAllResults()">📋 Копировать всё</button>
+                </div>
+                <div class="results-table" id="results-table"></div>
+            </div>
+
+            <div class="console" id="console">
+                <div class="console-line console-success">🟢 Система готова</div>
+            </div>
+        </div>
+
+        <!-- List Screen (NEW) -->
+        <div id="screen-list" class="screen">
+            <div class="header">
+                <h1>Список username</h1>
+                <p>Загрузка и парсинг</p>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Ручной ввод / Файл</div>
+                <textarea class="username-list-area" id="username-textarea" placeholder="Введите username'ы (по одному на строку)&#10;@user1&#10;@user2&#10;..."></textarea>
+                <div class="input-row" style="margin-top: 10px;">
+                    <button class="btn btn-secondary btn-small" onclick="document.getElementById('username-file').click()">📁 Загрузить из файла</button>
+                    <button class="btn btn-secondary btn-small" onclick="parseTextarea()">🔄 Обновить список</button>
+                </div>
+                <input type="file" id="username-file" accept=".txt" style="display:none" onchange="handleUsernameUpload(this)">
+            </div>
+
+            <div class="card">
+                <div class="ton-parser-section">
+                    <div class="ton-parser-title">🔗 TON API Parser</div>
+                    <div class="input-row">
+                        <input type="text" class="input-field" id="ton-api-url" placeholder="API URL" value="https://toncenter.com/api/v3/nft/items?collection_address=EQCA14o1-VWhS2efqoh_9M1b_A9DtKTuoqfmkn83AbJzwnPi&include_on_sale=false">
+                    </div>
+                    <div class="ton-input-row">
+                        <input type="number" class="input-field small" id="ton-limit" placeholder="Limit" value="10" min="1" max="100">
+                        <input type="number" class="input-field small" id="ton-offset" placeholder="Offset" value="0" min="0">
+                        <button class="btn btn-primary btn-small" onclick="fetchTonUsernames()" style="width:auto">🔍 Парсить</button>
+                    </div>
+                    <div class="ton-results" id="ton-results">
+                        <div style="color:#6b7280;font-size:12px">Найденные @username появятся здесь...</div>
+                    </div>
+                    <button class="btn btn-secondary btn-small" onclick="insertTonToParser()" style="margin-top:10px">➕ Вставить в парсер</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Текущий список (<span id="username-count">0</span>)</div>
+                <div id="username-preview" style="max-height:150px;overflow-y:auto;font-size:13px;color:#8b95a5"></div>
+            </div>
+        </div>
+
+        <!-- Setup Screen -->
+        <div id="screen-setup" class="screen">
+            <div class="header">
+                <h1>Настройки</h1>
+                <p>Загрузка файлов и параметры</p>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Аутентификация</div>
+                <div class="file-upload" id="session-trigger" onclick="toggleAuthDropdown(event)">
+                    <div class="file-upload-icon">
+                        <img src="folder_animation.gif" alt="Folder" id="session-icon-img">
+                    </div>
+                    <div class="file-upload-text" id="session-text">Нажмите для выбора</div>
+                    <div class="file-upload-hint" id="session-hint">Файл сессии или вход по номеру</div>
+                </div>
+
+                <div class="auth-dropdown" id="auth-dropdown" style="display: none;">
+                    <div class="auth-option" onclick="selectAuthMethod('file')">
+                        <span>📁</span> Загрузить файл сессии
+                    </div>
+                    <div class="auth-option" onclick="selectAuthMethod('phone')">
+                        <span>📞</span> Войти по номеру телефона
+                    </div>
+                </div>
+
+                <div id="auth-file-section" style="display:none; margin-top: 12px;">
+                    <input type="file" id="session-file" accept=".session" style="display:none" onchange="handleSessionUpload(this)">
+                    <div class="file-upload" onclick="document.getElementById('session-file').click()" id="session-file-area">
+                        <div class="file-upload-text" id="session-name">Нажмите для выбора файла</div>
+                        <div class="file-upload-hint">.session файл</div>
+                    </div>
+                </div>
+
+                <div id="auth-phone-section" style="display:none; margin-top: 12px;">
+                    <div id="phone-step-1">
+                        <div class="input-row">
+                            <input type="tel" class="input-field" id="phone-number" placeholder="+7 999 123 45 67">
+                        </div>
+                        <button class="btn btn-primary" onclick="sendCode()">Отправить код</button>
+                    </div>
+                    <div id="phone-step-2" style="display:none;">
+                        <div class="input-row">
+                            <input type="text" class="input-field" id="auth-code" placeholder="12345" maxlength="6">
+                        </div>
+                        <button class="btn btn-primary" onclick="verifyCode()">Подтвердить</button>
+                    </div>
+                    <div id="phone-step-3" style="display:none;">
+                        <div class="input-row">
+                            <input type="password" class="input-field" id="2fa-password" placeholder="Пароль облака">
+                        </div>
+                        <button class="btn btn-primary" onclick="verify2FA()">Подтвердить 2FA</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Параметры проверки</div>
+                <div class="input-row">
+                    <input type="number" class="input-field" id="max-days" placeholder="0" value="0" min="0">
+                    <span style="font-size:13px;color:#8b95a5;white-space:nowrap">Макс. дней неактивности<br><small>(0 = выключено)</small></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Blacklist Screen -->
+        <div id="screen-blacklist" class="screen">
+            <div class="header">
+                <h1>Blacklist</h1>
+                <p>Управление заблокированными username</p>
+            </div>
+            <div class="card">
+                <div class="card-title">Добавить username</div>
+                <div class="input-row">
+                    <input type="text" class="input-field" id="new-blacklist-item" placeholder="@username">
+                    <button class="btn btn-primary btn-small" onclick="addToBlacklist()" style="width:auto">Добавить</button>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-title">Список (<span id="blacklist-count">0</span>)</div>
+                <div id="blacklist-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State
+        let sessionFile = null;
+        let usernameList = [];
+        let blacklist = new Set();
+        let results = [];
+        let authState = { phone: '', phone_code_hash: '' };
+        let checkInterval = null;
+        let tonParsedUsernames = [];
+
+        // Navigation
+        function showScreen(screen) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            if (screen === 'main') { document.getElementById('screen-main').classList.add('active'); document.querySelectorAll('.nav-btn')[0].classList.add('active'); }
+            else if (screen === 'list') { document.getElementById('screen-list').classList.add('active'); document.querySelectorAll('.nav-btn')[1].classList.add('active'); updateUsernamePreview(); }
+            else if (screen === 'setup') { document.getElementById('screen-setup').classList.add('active'); document.querySelectorAll('.nav-btn')[3].classList.add('active'); }
+            else if (screen === 'blacklist') { document.getElementById('screen-blacklist').classList.add('active'); document.querySelectorAll('.nav-btn')[2].classList.add('active'); loadBlacklist(); }
+        }
+
+        function log(msg, type = 'info') {
+            const console = document.getElementById('console');
+            const line = document.createElement('div');
+            line.className = `console-line console-${type}`;
+            line.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+            console.appendChild(line);
+            console.scrollTop = console.scrollHeight;
+        }
+
+        // Dropdown Logic
+        function toggleAuthDropdown(e) {
+            e.stopPropagation();
+            const dropdown = document.getElementById('auth-dropdown');
+            dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+        }
+
+        function selectAuthMethod(method) {
+            document.getElementById('auth-dropdown').style.display = 'none';
+            document.getElementById('auth-file-section').style.display = 'none';
+            document.getElementById('auth-phone-section').style.display = 'none';
+            if (method === 'file') {
+                document.getElementById('auth-file-section').style.display = 'block';
+            } else {
+                document.getElementById('auth-phone-section').style.display = 'block';
+                document.getElementById('phone-step-1').style.display = 'block';
+                document.getElementById('phone-step-2').style.display = 'none';
+                document.getElementById('phone-step-3').style.display = 'none';
+            }
+        }
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('#session-trigger') && !e.target.closest('#auth-dropdown')) {
+                document.getElementById('auth-dropdown').style.display = 'none';
+            }
+        });
+
+        // File Handlers
+        async function handleSessionUpload(input) {
+            if (!input.files[0]) return;
+            const formData = new FormData();
+            formData.append('session', input.files[0]);
+            try {
+                const res = await fetch('/api/load-session', { method: 'POST', body: formData });
+                const data = await res.json();
+                if (data.success) {
+                    sessionFile = input.files[0];
+                    document.getElementById('session-name').textContent = input.files[0].name;
+                    document.getElementById('session-file-area').classList.add('active');
+                    document.getElementById('session-text').textContent = '✅ Сессия загружена';
+                    document.getElementById('session-hint').textContent = `${data.username || data.user_id}`;
+                    log(`✅ Сессия загружена: ${input.files[0].name}`, 'success');
+                } else { log(`❌ Ошибка: ${data.error}`, 'error'); }
+            } catch (e) { log(`❌ Ошибка сети: ${e}`, 'error'); }
+        }
+
+        async function handleUsernameUpload(input) {
+            if (!input.files[0]) return;
+            const text = await input.files[0].text();
+            const lines = text.split('\n').map(u => u.trim()).filter(u => u);
+            usernameList = [...new Set([...usernameList, ...lines])];
+            document.getElementById('username-textarea').value = usernameList.join('\n');
+            document.getElementById('username-name').textContent = input.files[0].name;
+            document.getElementById('username-upload').classList.add('active');
+            updateUsernamePreview();
+            log(`📄 Загружено ${lines.length} username'ов`, 'success');
+        }
+
+        function parseTextarea() {
+            const text = document.getElementById('username-textarea').value;
+            const lines = text.split('\n').map(u => u.trim()).filter(u => u);
+            usernameList = [...new Set(lines)];
+            updateUsernamePreview();
+            log(`🔄 Список обновлен: ${usernameList.length} username'ов`, 'info');
+        }
+
+        function updateUsernamePreview() {
+            document.getElementById('username-count').textContent = usernameList.length;
+            const preview = document.getElementById('username-preview');
+            if (usernameList.length === 0) {
+                preview.innerHTML = '<div style="color:#6b7280">Список пуст</div>';
+                return;
+            }
+            preview.innerHTML = usernameList.slice(0, 50).map(u => `<span style="color:#e5e7eb;margin-right:8px">@${u.replace('@','')}</span>`).join(' ') + (usernameList.length > 50 ? `<br><span style="color:#6b7280">...ещё ${usernameList.length - 50}</span>` : '');
+        }
+
+        // TON API Parser
+        async function fetchTonUsernames() {
+            const baseUrl = document.getElementById('ton-api-url').value.trim();
+            const limit = document.getElementById('ton-limit').value || 10;
+            const offset = document.getElementById('ton-offset').value || 0;
+            const url = `${baseUrl}&limit=${limit}&offset=${offset}`;
+            
+            log(`🔍 Запрос к TON API: limit=${limit}, offset=${offset}`, 'info');
+            document.getElementById('ton-results').innerHTML = '<div style="color:#6b7280">Загрузка...</div>';
+            
+            try {
+                const res = await fetch(url);
+                const data = await res.json();
+                
+                // Извлекаем все строки, ищем @username
+                const jsonStr = JSON.stringify(data);
+                const matches = jsonStr.match(/@[\w\d_]{3,32}/g) || [];
+                
+                // Убираем дубликаты, сохраняя порядок
+                const unique = [...new Set(matches)];
+                tonParsedUsernames = unique;
+                
+                const resultsDiv = document.getElementById('ton-results');
+                if (unique.length === 0) {
+                    resultsDiv.innerHTML = '<div style="color:#6b7280">Username не найдены</div>';
+                } else {
+                    resultsDiv.innerHTML = unique.map(u => `<span class="ton-username-tag" onclick="copyUsername('${u}')">${u}</span>`).join(' ');
+                }
+                log(`✅ Найдено ${unique.length} уникальных @username`, 'success');
+            } catch (e) {
+                document.getElementById('ton-results').innerHTML = `<div style="color:#ef4444">Ошибка: ${e.message}</div>`;
+                log(`❌ Ошибка парсинга: ${e}`, 'error');
+            }
+        }
+
+        function insertTonToParser() {
+            if (tonParsedUsernames.length === 0) {
+                log('⚠️ Сначала спарсите username', 'warning');
+                return;
+            }
+            usernameList = [...new Set([...usernameList, ...tonParsedUsernames])];
+            document.getElementById('username-textarea').value = usernameList.join('\n');
+            updateUsernamePreview();
+            log(`➕ Добавлено ${tonParsedUsernames.length} username в список`, 'success');
+            tonParsedUsernames = [];
+            document.getElementById('ton-results').innerHTML = '<div style="color:#6b7280;font-size:12px">Найденные @username появятся здесь...</div>';
+        }
+
+        // Phone Auth
+        async function sendCode() {
+            const phone = document.getElementById('phone-number').value.trim();
+            if (!phone) { log('❌ Введите номер телефона', 'error'); return; }
+            try {
+                const res = await fetch('/api/send-code', {
+                    method: 'POST', headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({phone})
+                });
+                const data = await res.json();
+                if (data.success) {
+                    authState.phone = phone;
+                    authState.phone_code_hash = data.phone_code_hash;
+                    document.getElementById('phone-step-1').style.display = 'none';
+                    document.getElementById('phone-step-2').style.display = 'block';
+                    log(`✅ Код отправлен на ${phone}`, 'success');
+                } else { log(`❌ Ошибка: ${data.error}`, 'error'); }
+            } catch (e) { log(`❌ Ошибка сети: ${e}`, 'error'); }
+        }
+
+        async function verifyCode() {
+            const code = document.getElementById('auth-code').value.trim();
+            if (!code) { log('❌ Введите код', 'error'); return; }
+            try {
+                const res = await fetch('/api/verify-code', {
+                    method: 'POST', headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({phone: authState.phone, code, phone_code_hash: authState.phone_code_hash})
+                });
+                const data = await res.json();
+                if (data.success) {
+                    if (data.requires_2fa) {
+                        document.getElementById('phone-step-2').style.display = 'none';
+                        document.getElementById('phone-step-3').style.display = 'block';
+                        log('⚠️ Требуется 2FA', 'warning');
+                    } else { completeAuth(data); }
+                } else { log(`❌ Ошибка: ${data.error}`, 'error'); }
+            } catch (e) { log(`❌ Ошибка сети: ${e}`, 'error'); }
+        }
+
+        async function verify2FA() {
+            const password = document.getElementById('2fa-password').value.trim();
+            if (!password) { log('❌ Введите пароль 2FA', 'error'); return; }
+            try {
+                const res = await fetch('/api/verify-2fa', {
+                    method: 'POST', headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({password})
+                });
+                const data = await res.json();
+                if (data.success) { completeAuth(data); }
+                else { log(`❌ Ошибка: ${data.error}`, 'error'); }
+            } catch (e) { log(`❌ Ошибка сети: ${e}`, 'error'); }
+        }
+
+        function completeAuth(data) {
+            log('✅ Авторизация успешна!', 'success');
+            document.getElementById('status-text').textContent = `@${data.username || data.user_id}`;
+            document.getElementById('auth-phone-section').style.display = 'none';
+            document.getElementById('session-text').textContent = '✅ Авторизовано';
+            document.getElementById('session-hint').textContent = `@${data.username || data.user_id}`;
+            document.getElementById('phone-number').value = '';
+            document.getElementById('auth-code').value = '';
+            document.getElementById('2fa-password').value = '';
+        }
+
+        // Blacklist
+        async function loadBlacklist() {
+            try {
+                const res = await fetch('/api/blacklist');
+                const data = await res.json();
+                blacklist = new Set(data.blacklist);
+                renderBlacklist();
+            } catch (e) { console.error('Failed to load blacklist'); }
+        }
+
+        function renderBlacklist() {
+            const list = document.getElementById('blacklist-list');
+            document.getElementById('blacklist-count').textContent = blacklist.size;
+            if (blacklist.size === 0) { list.innerHTML = '<div class="empty-state">Blacklist пуст</div>'; return; }
+            list.innerHTML = Array.from(blacklist).map(u => `
+                <div class="blacklist-item">
+                    <span class="blacklist-username">@${u}</span>
+                    <button class="btn-delete" onclick="removeFromBlacklist('${u}')">Удалить</button>
+                </div>
+            `).join('');
+        }
+
+        async function addToBlacklist() {
+            const input = document.getElementById('new-blacklist-item');
+            const username = input.value.trim().replace('@', '');
+            if (!username) return;
+            try {
+                const res = await fetch('/api/blacklist', {
+                    method: 'POST', headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({username})
+                });
+                const data = await res.json();
+                if (data.success) {
+                    blacklist.add(username);
+                    input.value = '';
+                    renderBlacklist();
+                    log(`➕ Добавлен в blacklist: @${username}`, 'warning');
+                }
+            } catch (e) { log('❌ Ошибка сети', 'error'); }
+        }
+
+        async function removeFromBlacklist(username) {
+            try {
+                const res = await fetch(`/api/blacklist/${username}`, { method: 'DELETE' });
+                const data = await res.json();
+                if (data.success) {
+                    blacklist.delete(username);
+                    renderBlacklist();
+                    log(`➖ Удален из blacklist: @${username}`);
+                }
+            } catch (e) { log('❌ Ошибка сети', 'error'); }
+        }
+
+        // Checker
+        async function startCheck() {
+            if (!usernameList.length) { log('❌ Загрузите список username', 'error'); showScreen('list'); return; }
+            const maxDays = parseInt(document.getElementById('max-days').value) || 0;
+            try {
+                const res = await fetch('/api/start-check', {
+                    method: 'POST', headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({usernames: usernameList, max_days: maxDays})
+                });
+                const data = await res.json();
+                if (data.success) {
+                    document.getElementById('btn-start').style.display = 'none';
+                    document.getElementById('btn-stop').style.display = 'flex';
+                    document.getElementById('results-container').style.display = 'block';
+                    results = [];
+                    log('▶ Запуск проверки...', 'success');
+                    checkInterval = setInterval(checkProgress, 500);
+                } else { log(`❌ Ошибка: ${data.error}`, 'error'); }
+            } catch (e) { log(`❌ Ошибка сети: ${e}`, 'error'); }
+        }
+
+        async function checkProgress() {
+            try {
+                const res = await fetch('/api/check-progress');
+                const data = await res.json();
+                if (!data.running && checkInterval) {
+                    clearInterval(checkInterval);
+                    checkInterval = null;
+                    document.getElementById('btn-start').style.display = 'flex';
+                    document.getElementById('btn-stop').style.display = 'none';
+                    log('✅ Проверка завершена', 'success');
+                }
+                updateResults(data.results);
+            } catch (e) { console.error('Poll error:', e); }
+        }
+
+        function updateResults(apiResults) {
+            if (!apiResults || !apiResults.length) return;
+            results = apiResults.filter(r => r.status === 'valid');
+            const validCount = results.length;
+            const blacklistCount = apiResults.filter(r => r.status === 'blacklisted' || r.status === 'inactive').length;
+            document.getElementById('stat-total').textContent = apiResults.length;
+            document.getElementById('stat-valid').textContent = validCount;
+            document.getElementById('stat-blacklist').textContent = blacklistCount;
+            renderResults();
+        }
+
+        function renderResults() {
+            document.getElementById('results-table').innerHTML = results.map(r => `
+                <div class="result-row" onclick="copyUsername('@${r.username}')">
+                    <div class="result-username">@${r.username}</div>
+                    <div class="result-type">${r.emoji}</div>
+                    <div class="result-lastseen"><span class="status-indicator ${r.days !== null && r.days <= 2 ? 'status-green' : 'status-yellow'}"></span>${r.last_seen}</div>
+                    <div class="result-id">${r.id}</div>
+                </div>
+            `).join('');
+        }
+
+        async function stopCheck() {
+            try {
+                await fetch('/api/stop-check', { method: 'POST' });
+                if (checkInterval) { clearInterval(checkInterval); checkInterval = null; }
+                document.getElementById('btn-start').style.display = 'flex';
+                document.getElementById('btn-stop').style.display = 'none';
+                log('⏹ Проверка остановлена', 'warning');
+            } catch (e) { log('❌ Ошибка сети', 'error'); }
+        }
+
+        function copyUsername(u) {
+            navigator.clipboard.writeText(u);
+            log(`📋 Скопировано: ${u}`);
+        }
+
+        function copyAllResults() {
+            const text = results.map(r => `${r.emoji} @${r.username} ${r.last_seen} ${r.id}`).join('\n') + '\n';
+            navigator.clipboard.writeText(text);
+            log(`📋 Скопировано ${results.length} записей`, 'success');
+        }
+
+        log('🟢 Система готова');
+    </script>
+</body>
+</html>
